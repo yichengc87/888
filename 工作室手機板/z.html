@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zynvrae 工作室</title>
+
+  <!-- css-doodle -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/css-doodle/0.38.4/css-doodle.min.js"></script>
+
+  <style>
+    /* ---------- Reset (保留你原本風格，精簡後不破版) ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    *:not(dialog) { margin: 0; }
+    body { line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    img, picture, video, canvas, svg { display: block; max-width: 100%; }
+    input, button, textarea, select { font: inherit; }
+    p, h1, h2, h3, h4, h5, h6 { overflow-wrap: break-word; }
+    p { text-wrap: pretty; }
+    h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+
+    /* ---------- 背景與版面 ---------- */
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    css-doodle {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .content-wrapper {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* ---------- 手機版卡片 ---------- */
+    .card {
+      width: min(420px, 100%);
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      color: #fff;
+      letter-spacing: 0.4px;
+      line-height: 1.2;
+    }
+
+    .brand .sub {
+      font-size: 12px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    /* ---------- 語言切換 ---------- */
+    .lang {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .lang select {
+      width: 120px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      outline: none;
+    }
+
+    /* ---------- 導覽按鈕（只留有功能的） ---------- */
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .nav button {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,123,255,0.90);
+      color: #fff;
+      cursor: pointer;
+      transition: transform .08s ease, filter .2s ease;
+      font-weight: 650;
+    }
+
+    .nav button:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    /* ---------- 表單 ---------- */
+    .section-title {
+      color: rgba(255,255,255,0.9);
+      font-size: 14px;
+      font-weight: 650;
+      margin: 6px 0 10px;
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: rgba(255,255,255,0.85);
+      font-size: 13px;
+    }
+
+    input[type="email"], input[type="text"]{
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      outline: none;
+    }
+
+    .submit {
+      margin-top: 4px;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: none;
+      background: rgba(6, 199, 85, 0.95);
+      color: #08120c;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .08s ease, filter .2s ease;
+    }
+    .submit:active { transform: scale(0.98); filter: brightness(0.95); }
+
+    /* ---------- 小字 ---------- */
+    .hint {
+      margin-top: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ---------- 大螢幕微調 ---------- */
+    @media (min-width: 768px){
+      .card { padding: 20px; }
+      .brand h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 背景 -->
+  <css-doodle grid="20x20">
+    :doodle {
+      @size: 100vw 100vmin;
+      perspective: 10px;
+    }
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    top: @r(1%, 100%, 1.5);
+    left: @r(1%, 100%, 1.5);
+    background: hsl(@r(200, 255, 3), @r(70%, 90%), @r(70%, 90%));
+    animation: move 10s infinite @r(-10, 0)s @p(linear, ease-in, ease-in-out) alternate;
+    transform: rotate(@r(360deg)) translate(@r(-50, 50)vmin, @r(-50, 50)vmin);
+    zoom: @rn(.1, 5, 3);
+    box-shadow: 0 0 1px #fff, 0 0 3px #fff;
+
+    @keyframes move {
+      100% { transform: rotate(0) translate(0, 0); }
+    }
+  </css-doodle>
+
+  <div class="content-wrapper">
+    <div class="card" id="card">
+      <div class="topbar">
+        <div class="brand">
+          <h1 id="t_brand">Zynvrae 工作室</h1>
+          <div class="sub" id="t_sub">技術 × 創作 × 學習</div>
+        </div>
+
+        <div class="lang">
+          <select id="langSelect" aria-label="Language">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 只保留有功能的按鈕：首頁 / 服務內容 / 聯絡我們 / 關於我們 -->
+      <div class="nav">
+        <button type="button" id="btn_home">首頁</button>
+        <button type="button" id="btn_service">服務內容</button>
+        <button type="button" id="btn_contact">聯絡我們</button>
+        <button type="button" id="btn_about">關於我們</button>
+      </div>
+
+      <div class="section-title" id="t_formTitle">留下聯絡方式</div>
+
+      <form id="myform" name="myform">
+        <label>
+          <span id="t_email">電子信箱</span>
+          <input type="email" name="email" required placeholder="name@example.com" />
+        </label>
+
+        <label>
+          <span id="t_ig">Instagram</span>
+          <input type="text" name="ig" required placeholder="@your_account" />
+        </label>
+
+        <input class="submit" type="submit" id="btn_submit" value="送出" />
+      </form>
+
+      <div class="hint" id="t_hint">點背景星空可刷新效果（不會影響按鈕/表單）。</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+    // ---------- 背景刷新：只點到背景才更新，不干擾表單 ----------
+    const doodle = document.querySelector("css-doodle");
+    const card = document.getElementById("card");
+    document.addEventListener("click", (e) => {
+      // 如果點到卡片或卡片內元素，不刷新
+      if (card.contains(e.target)) return;
+      doodle.update();
+    });
+
+    // ---------- 導覽按鈕 ----------
+    document.getElementById("btn_home").onclick = () => location.href = "../page1/page1.html";
+    document.getElementById("btn_service").onclick = () => location.href = "../page1/page1.html";
+    document.getElementById("btn_about").onclick = () => {
+  location.href = "page2/page2.html";
+};
+
+    document.getElementById("btn_contact").onclick = () => window.open("https://yichengc87.github.io/777/talk.html", "_blank");
+
+    // ---------- Firebase ----------
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoNtm2jGaQWwBjNtvIhSN5jDTfHjE7UAE",
+      authDomain: "zynvrae-54c71.firebaseapp.com",
+      projectId: "zynvrae-54c71",
+      storageBucket: "zynvrae-54c71.firebasestorage.app",
+      messagingSenderId: "433437269146",
+      appId: "1:433437269146:web:720ac5c5c3c8c5d1001323",
+      measurementId: "G-8X4M6VMBDK"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // ---------- 表單送出 ----------
+    const form = document.getElementById("myform");
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = form.email.value.trim();
+      const ig = form.ig.value.trim();
+
+      try {
+        await addDoc(collection(db, "contacts"), {
+          email,
+          ig,
+          timestamp: serverTimestamp()
+        });
+        alert(getText(currentLang, "ok"));
+        form.reset();
+      } catch (err) {
+        alert(getText(currentLang, "fail") + err);
+      }
+    });
+
+    // ---------- 三語合併：同頁切換 ----------
+    const i18n = {
+      zh: {
+        brand: "Zynvrae 工作室",
+        sub: "技術 × 創作 × 學習",
+        home: "首頁",
+        service: "服務內容",
+        contact: "聯絡我們",
+        about: "關於我們",
+        formTitle: "留下聯絡方式",
+        email: "電子信箱",
+        ig: "Instagram",
+        submit: "送出",
+        hint: "點背景星空可刷新效果（不會影響按鈕/表單）。",
+        ok: "資料送出成功！",
+        fail: "送出失敗："
+      },
+      en: {
+        brand: "Zynvrae Studio",
+        sub: "Tech × Creativity × Learning",
+        home: "Home",
+        service: "Services",
+        contact: "Contact",
+        about: "About",
+        formTitle: "Leave your contact",
+        email: "Email",
+        ig: "Instagram",
+        submit: "Submit",
+        hint: "Tap the starry background to refresh (won't affect form/buttons).",
+        ok: "Submitted successfully!",
+        fail: "Submit failed: "
+      },
+      ja: {
+        brand: "Zynvrae スタジオ",
+        sub: "技術 × クリエイティブ × 学習",
+        home: "ホーム",
+        service: "サービス",
+        contact: "お問い合わせ",
+        about: "私たちについて",
+        formTitle: "連絡先を入力",
+        email: "メール",
+        ig: "Instagram",
+        submit: "送信",
+        hint: "背景をタップすると更新（フォーム/ボタンには影響なし）。",
+        ok: "送信しました！",
+        fail: "送信失敗："
+      }
+    };
+
+    let currentLang = "zh";
+    const langSelect = document.getElementById("langSelect");
+
+    function getText(lang, key) {
+      return (i18n[lang] && i18n[lang][key]) ? i18n[lang][key] : (i18n.zh[key] || "");
+    }
+
+    function applyLang(lang) {
+      currentLang = lang;
+
+      document.documentElement.lang = (lang === "zh") ? "zh-Hant" : (lang === "en" ? "en" : "ja");
+
+      document.getElementById("t_brand").textContent = getText(lang, "brand");
+      document.getElementById("t_sub").textContent = getText(lang, "sub");
+
+      document.getElementById("btn_home").textContent = getText(lang, "home");
+      document.getElementById("btn_service").textContent = getText(lang, "service");
+      document.getElementById("btn_contact").textContent = getText(lang, "contact");
+      document.getElementById("btn_about").textContent = getText(lang, "about");
+
+      document.getElementById("t_formTitle").textContent = getText(lang, "formTitle");
+      document.getElementById("t_email").textContent = getText(lang, "email");
+      document.getElementById("t_ig").textContent = getText(lang, "ig");
+      document.getElementById("btn_submit").value = getText(lang, "submit");
+      document.getElementById("t_hint").textContent = getText(lang, "hint");
+    }
+
+    langSelect.addEventListener("change", () => applyLang(langSelect.value));
+    applyLang(currentLang);
+  </script>
+</body>
+</html>
